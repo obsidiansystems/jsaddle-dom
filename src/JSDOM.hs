@@ -3,7 +3,9 @@
 {-# LANGUAGE RecursiveDo #-}
 #endif
 module JSDOM (
-  currentWindow
+  globalThis
+, globalThisUnchecked
+, currentWindow
 , currentWindowUnchecked
 , currentDocument
 , currentDocumentUnchecked
@@ -14,7 +16,7 @@ module JSDOM (
 
 #ifdef ghcjs_HOST_OS
 import JSDOM.Types
-       (FromJSVal(..), MonadDOM, liftDOM, Document(..), Window(..), JSM)
+       (FromJSVal(..), MonadDOM, liftDOM, GlobalThis(..), Document(..), Window(..), JSM)
 import Language.Javascript.JSaddle.Object (jsg)
 import JavaScript.Web.AnimationFrame (AnimationFrameHandle, inAnimationFrame)
 #else
@@ -22,12 +24,18 @@ import Control.Monad (void)
 import Language.Javascript.JSaddle.Object (freeFunction, jsg)
 import JSDOM.Types
        (Callback(..), RequestAnimationFrameCallback(..), FromJSVal(..),
-        MonadDOM, liftDOM, Document(..), Window(..), JSM)
+        MonadDOM, liftDOM, GlobalThis(..), Document(..), Window(..), JSM)
 import JSDOM.Generated.RequestAnimationFrameCallback
        (newRequestAnimationFrameCallbackSync)
 import JSDOM.Generated.Window (requestAnimationFrame)
 #endif
 import GHCJS.Concurrent (OnBlocked(..))
+
+globalThis :: MonadDOM m => m (Maybe GlobalThis)
+globalThis = liftDOM $ jsg ("globalThis" :: String) >>= fromJSVal
+
+globalThisUnchecked :: MonadDOM m => m GlobalThis
+globalThisUnchecked = liftDOM $ jsg ("globalThis" :: String) >>= fromJSValUnchecked
 
 currentWindow :: MonadDOM m => m (Maybe Window)
 currentWindow = liftDOM $ jsg ("window" :: String) >>= fromJSVal
